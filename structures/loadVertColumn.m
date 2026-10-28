@@ -18,8 +18,8 @@ links = [1, 2;
 springs = [1, 2, 3];
 
 coords = [0, 0;
-          1, -0.01;
-          2, 0];
+          0.0942*cosd(18/2), 0.0942*sind(18/2);
+          2*0.0942*cosd(18/2), 0];
 
 restraint = [0, 1;
              0, 0;
@@ -39,7 +39,7 @@ E = [3e9;
 L0 = L;
 theta0 = theta;
 
-kT = [10];
+kT = [2.5];
 alpha0 = springInfo(coords, springs);
 
 [nNodes, nDof] = size(restraint);

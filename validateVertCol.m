@@ -22,17 +22,19 @@ inputStructureName = "VertColBistable";
 % Run analysis
 disp("Running analysis...");
 % [results] = solverAL_GDCM(inputStructure);
-[results] = solverALCM(inputStructure, 20000);
+[results] = solverALCM(inputStructure, 150000, 0.00001);
 
 % Visualize the results of structural analysis
 % plotStructure(results, inputStructureName);
 
 % Plot internal vs external energy
-plotEnergy(results);
+% plotEnergy(results);
 plotEnergyDisp(results, [1]);
+ylim([0 0.25]);xlim([0 0.09]);
 
 % Plot force vs displacement curve(s) with analytical solution
 plotForceDisp(results, [1]);
+xlim([0 0.09]); ylim([-100 150]);
 
 % Generate video of deformation, force-disp & energy on one view
 % plotResponseVideo(results, inputStructureName, [1]);

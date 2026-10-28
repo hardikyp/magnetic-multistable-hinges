@@ -51,11 +51,11 @@ targetForce = 80;
 stopAtTarget = false;
 
 % Initilize simulation parameters
-maxIter = 50;
+maxIter = 200;
 minIter = 2;
 eta = 1;
 dirSign = 1;
-errTol = 1e-9;
+errTol = 1e-8;
 status = "OK";
 
 lambda = zeros(maxIter, maxIncr);
@@ -150,7 +150,7 @@ for i = 1:maxIncr
     end
 
     % Print progress
-    fprintf('Incr: %02d, Iter: %02d, Err: %.08f\n', i, j, err);
+    % fprintf('Incr: %02d, Iter: %02d, Err: %.08f\n', i, j, err);
 
     % Add reaction forces to the global force vector
     P(nFree:end, i + 1) = intForce(nFree:end, i + 1);

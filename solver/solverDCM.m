@@ -18,7 +18,9 @@
 %                     like forces, displacements, etc.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-function [outParams] = solverDCM(params)
+function [outParams] = solverDCM(params, maxIncr)
+if nargin < 2 || isempty(maxIncr), maxIncr = 1000; end
+
 % Unpack encapsulated input parameters
 links = params.links;
 springs = params.springs;
@@ -49,8 +51,7 @@ deltaU = params.deltaU;
 PRef = loadVector(force, reshapeIdx);
 
 % Initilize simulation parameters
-maxIncr = 1000;
-maxIter = 50;
+maxIter = 100;
 minIter = 3;
 dirSign = 1;
 errTol = 1e-7;
@@ -138,13 +139,14 @@ for i = 1:maxIncr
             err = max(norm(R) / norm(PRef(1:nFree)), norm(trackedDisp));
         end
 
-        % Print progress
-        fprintf('Incr: %02d, Iter: %02d, Err: %.7f\n', i, j, err);
         j = j + 1;
     end
 
+    % Print progress
+    fprintf('Incr: %02d, Iter: %02d, Err: %.7f\n', i, j, err);
+
     % Add reaction forces to the global force vector
-    P(nFree:end, i+1) = intForce(nFree:end, i+1);
+    P(nFree+1:end, i+1) = intForce(nFree+1:end, i+1);
     
     % Store updated node locations and forces at the end of increment
     nodeLoc(:, :, i + 1) = coords;

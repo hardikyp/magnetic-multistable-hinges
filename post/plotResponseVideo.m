@@ -71,7 +71,8 @@ v.Quality = 100;
 open(v);
 
 % Each panel is rendered in a separate simple figure and then composited as
-% pixels. This avoids macOS/OpenGL color bleeding between multiple axes.
+% pixels.  Capture is performed with print('-RGBImage'), rather than getframe:
+% macOS can return stale pixels when getframe switches between OpenGL windows.
 figStruct = localCreateFigure('Structural deformation panel', [30 100 650 760]);
 figForce = localCreateFigure('Force-displacement panel', [710 500 650 360]);
 figEnergy = localCreateFigure('Energy panel', [710 100 650 360]);
@@ -223,7 +224,10 @@ for incr = frameIdx
     end
     set(energyLive, 'XData', incr - 1, 'YData', internalWork(incr));
 
-    drawnow('limitrate', 'nocallbacks');
+    % Complete all graphics work before the off-screen RGB render.  Unlike
+    % drawnow limitrate, this prevents one panel's OpenGL framebuffer from
+    % leaking into the next panel's captured image on macOS.
+    drawnow;
 
     structFrame = localCaptureFrame(figStruct);
     forceFrame = localCaptureFrame(figForce);
@@ -264,10 +268,13 @@ end
 
 function rgb = localCaptureFrame(fig)
 try
+    % Deterministic figure render.  getframe captures the visible OpenGL
+    % framebuffer and is unreliable when several macOS OpenGL figures are
+    % captured sequentially in one loop.
+    rgb = print(fig, '-RGBImage');
+catch
     fr = getframe(fig);
     rgb = fr.cdata;
-catch
-    rgb = print(fig, '-RGBImage');
 end
 
 if ndims(rgb) == 2, rgb = repmat(rgb, 1, 1, 3); end
@@ -349,7 +356,13 @@ for inc = 2:nHist
 end
 
 springEnergy = zeros(1, nHist);
-barEnergy = zeros(1, nHist);
+hasExactBarEnergy = isfield(params, 'barEnergy') && ...
+                    numel(params.barEnergy) >= numSteps + 1;
+if hasExactBarEnergy
+    barEnergy = reshape(params.barEnergy(1:numSteps + 1), 1, []);
+else
+    barEnergy = zeros(1, nHist);
+end
 
 for inc = 2:(numSteps + 1)
     dU = U(:, inc) - U(:, inc - 1);
@@ -360,18 +373,20 @@ for inc = 2:(numSteps + 1)
 
     
     % ENRICHED SPRING
-    alpha1 = deg2rad(30); alpha2 = 2 * pi - alpha1; delta = deg2rad(15);
+    alpha1 = deg2rad(30); alpha2 = 2 * pi - alpha1; delta = deg2rad(25);
     % Us_i = enrichedSpringEnergy(kT, alpha(:, inc), alpha0, alpha1, alpha2, delta);
 
     % MAGNETIC HINGE
-    nPeaks = 2; epsSmooth = 1;
+    nPeaks = 4; epsSmooth = 5;
     Us_i = magneticMultistableHingeEnergy(kT, alpha(:, inc), alpha0, ...
         alpha1, alpha2, delta, nPeaks, epsSmooth);
 
     springEnergy(inc) = sum(Us_i);
 
-    barAvgE = (barIntForce(:, inc) + barIntForce(:, inc - 1))';
-    barEnergy(inc) = barEnergy(inc - 1) + 0.5 * barAvgE * dU;
+    if ~hasExactBarEnergy
+        barAvgE = (barIntForce(:, inc) + barIntForce(:, inc - 1))';
+        barEnergy(inc) = barEnergy(inc - 1) + 0.5 * barAvgE * dU;
+    end
 end
 end
 

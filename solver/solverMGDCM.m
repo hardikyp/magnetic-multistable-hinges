@@ -147,12 +147,15 @@ for i = 1:maxIncr
         end
 
         % Print progress
-        fprintf('Incr: %02d, Iter: %02d, Err: %.7f\n', i, j, err);
+        % fprintf('Incr: %02d, Iter: %02d, Err: %.7f\n', i, j, err);
         j = j + 1;
     end
 
+    % Print progress
+    fprintf('Incr: %02d, Iter: %02d, Err: %.7f\n', i, j, err);
+
     % Add reaction forces to the global force vector
-    P(nFree:end, i+1) = intForce(nFree:end, i+1);
+    P(nFree+1:end, i+1) = intForce(nFree+1:end, i+1);
 
     % Store updated node locations and forces at the end of increment
     nodeLoc(:, :, i + 1) = coords;

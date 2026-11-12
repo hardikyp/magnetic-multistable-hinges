@@ -31,18 +31,44 @@
 
 function [axialForce, intF] = barForceRec(coords, coordsPrev, E, A, L, L0, ...
                                           theta, intF, map, reshapeIdx, barF)
-    % Nodal displacements in local frame
-    dU = reshape((coords - coordsPrev)', [], 1);
-    T = transformationMatrix(theta);
-    dULocal = T * dU(ismember(reshapeIdx, map), 1);
+    % Legacy incremental projection recovery.  Retained for reference.
+    % dU = reshape((coords - coordsPrev)', [], 1);
+    % T = transformationMatrix(theta);
+    % dULocal = T * dU(ismember(reshapeIdx, map), 1);
+    % natDef = [-1, 0, 1, 0] * dULocal;
+    % axialForce = E * A / L0 * natDef;
+    % kLocal = barStiffness(E, A, L);
+    % kGeom = geomStiffness(barF, L);
+    % fLocal = (kLocal + kGeom) * dULocal;
+    % intF(map, 1) = intF(map, 1) + T.' * fLocal;
 
-    % Incremental axial force from bar's natural deformations
-    natDef = [-1, 0, 1, 0] * dULocal;
-    axialForce = E * A / L0 * natDef;
+    % Exact corotational force recovery.  This function returns increments,
+    % because the solvers accumulate both axialForce and intF across Newton
+    % iterations.  Evaluate the element force at the current and previous
+    % configurations, then return their difference in global coordinates.
+    coordVector = reshape(coords.', [], 1);
+    coordPrevVector = reshape(coordsPrev.', [], 1);
+    [isMapped, localIdx] = ismember(map, reshapeIdx);
+    if ~all(isMapped)
+        error('Bar DOF map is inconsistent with reshapeIdx.');
+    end
 
-    % Incremental internal nodal forces
-    kLocal = barStiffness(E, A, L);
-    kGeom = geomStiffness(barF, L);
-    fLocal = (kLocal + kGeom) * dULocal;
-    intF(map, 1) = intF(map, 1) + T.' * fLocal;
+    x = coordVector(localIdx);
+    xPrev = coordPrevVector(localIdx);
+    chord = x(3:4) - x(1:2);
+    chordPrev = xPrev(3:4) - xPrev(1:2);
+    currentLength = norm(chord);
+    previousLength = norm(chordPrev);
+    if currentLength <= eps || previousLength <= eps
+        error('Bar length must remain positive during force recovery.');
+    end
+
+    direction = chord / currentLength;
+    directionPrev = chordPrev / previousLength;
+    currentForce = E * A / L0 * (currentLength - L0);
+    currentNodalForce = currentForce * [-direction; direction];
+    previousNodalForce = barF * [-directionPrev; directionPrev];
+
+    axialForce = currentForce - barF;
+    intF(map, 1) = intF(map, 1) + currentNodalForce - previousNodalForce;
 end

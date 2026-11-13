@@ -16,6 +16,7 @@
 function [] = plotEnergy(params)
 % Unpack encapsulated input parameters
 kT = params.kT;
+sprType = params.sprType;
 alpha = params.alpha;
 alpha0 = params.alpha0;
 P = params.P;
@@ -33,31 +34,27 @@ end
 
 % Calculate internal work
 springEnergy = zeros(1, size(U, 2));
-barEnergy = zeros(1, size(U, 2));
+hasExactBarEnergy = isfield(params, 'barEnergy') && ...
+                    numel(params.barEnergy) >= numSteps + 1;
+if hasExactBarEnergy
+    barEnergy = reshape(params.barEnergy(1:numSteps + 1), 1, []);
+else
+    barEnergy = zeros(1, size(U, 2));
+end
 
 for inc = 2:(numSteps + 1)
     dU = U(:, inc) - U(:, inc - 1);
     
-    % Spring strain energy
-    % LINEAR SPRING
-    % springEnergy(1, inc) = 0.5 * kT' * (alpha(:, inc) - alpha0).^2; 
-    
-    alpha1 = deg2rad(30); alpha2 = 2 * pi - alpha1; delta = deg2rad(15);
-
-    % ENRICHED SPRING
-    % Us_i = enrichedSpringEnergy(kT, alpha(:,inc), alpha0, alpha1, alpha2, delta);            
-            
-    % MAGNETIC HINGE
-    nPeaks = 2; epsSmooth = 1;
-    Us_i = magneticMultistableHingeEnergy(kT, alpha(:, inc), alpha0, ...
-                                          alpha1, alpha2, delta, ...
-                                          nPeaks, epsSmooth);
+    Us_i = springEnergy(kT, alpha(:, inc), alpha0, sprType);
 
     springEnergy(1, inc) = sum(Us_i);
 
-    % Bar strain energy    
-    barAvgE = (barIntForce(:, inc) + barIntForce(:, inc - 1))';
-    barEnergy(1, inc) = barEnergy(1, inc - 1) + 0.5 * barAvgE * dU;
+    % Legacy results do not carry direct bar strain energy.  Retain the
+    % force-work reconstruction for them; new solvers provide barEnergy.
+    if ~hasExactBarEnergy
+        barAvgE = (barIntForce(:, inc) + barIntForce(:, inc - 1))';
+        barEnergy(1, inc) = barEnergy(1, inc - 1) + 0.5 * barAvgE * dU;
+    end
 end
 
 % Total internal work

@@ -341,6 +341,7 @@ end
 
 function [barEnergy, springEnergy, externalWork] = localEnergyHistories(params, numSteps)
 kT = params.kT;
+sprType = params.sprType;
 alpha = params.alpha;
 alpha0 = params.alpha0;
 P = params.P;
@@ -367,19 +368,7 @@ end
 for inc = 2:(numSteps + 1)
     dU = U(:, inc) - U(:, inc - 1);
 
-    % Spring strain energy
-    % LINEAR SPRING
-    % springEnergy(inc) = 0.5 * kT' * (alpha(:, inc) - alpha0).^2;
-
-    
-    % ENRICHED SPRING
-    alpha1 = deg2rad(30); alpha2 = 2 * pi - alpha1; delta = deg2rad(25);
-    % Us_i = enrichedSpringEnergy(kT, alpha(:, inc), alpha0, alpha1, alpha2, delta);
-
-    % MAGNETIC HINGE
-    nPeaks = 4; epsSmooth = 5;
-    Us_i = magneticMultistableHingeEnergy(kT, alpha(:, inc), alpha0, ...
-        alpha1, alpha2, delta, nPeaks, epsSmooth);
+    Us_i = springEnergy(kT, alpha(:, inc), alpha0, sprType);
 
     springEnergy(inc) = sum(Us_i);
 

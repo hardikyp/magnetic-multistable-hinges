@@ -27,6 +27,9 @@ links = [1, 2;
 springs = [1, 4, 7;
            2, 5, 8];
 
+sprType = ["magnetic";
+           "magnetic"];
+
 coords = [0,       0;
           -0.0670, 0.9978;
           -0.1340, 1.9955;
@@ -47,12 +50,12 @@ restraint = [1, 1;
 
 force = [0, 0;
          0, 0;
-         0, -100;
+         0, -1000;
          0, 0;
          0, 0;
          0, 0;
          0, 0;
-         0, -100];
+         0, -1000];
 
 A = [0.5;
      0.5;
@@ -83,7 +86,7 @@ L0 = L;
 theta0 = theta;
 
 kT = [6;
-      5];
+      6];
 
 alpha0 = springInfo(coords, springs);
 
@@ -95,10 +98,11 @@ nSpr = size(springs, 1);
 [mapBars, mapSprings] = generateMapping(identity, links, springs);
 
 idxCtrlU = controlDisplacement(3, 2, identity, nNodes, nDof, nFree);
-deltaU = 1.5;
+deltaU = -0.8;
 
 params = struct('links', links, ...
                 'springs', springs, ...
+                'sprType', sprType, ...
                 'coords', coords, ...
                 'restraint', restraint, ...
                 'force', force, ...

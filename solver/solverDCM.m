@@ -24,6 +24,7 @@ if nargin < 2 || isempty(maxIncr), maxIncr = 1000; end
 % Unpack encapsulated input parameters
 links = params.links;
 springs = params.springs;
+sprType = params.sprType;
 coords = params.coords;
 restraint = params.restraint;
 force = params.force;
@@ -46,6 +47,7 @@ mapBars = params.mapBars;
 mapSprings = params.mapSprings;
 idxCtrlU = params.idxCtrlU;
 deltaU = params.deltaU;
+deltaUStep = deltaU / maxIncr;
 
 % System load vector to get PRef
 PRef = loadVector(force, reshapeIdx);
@@ -53,7 +55,7 @@ PRef = loadVector(force, reshapeIdx);
 % Initilize simulation parameters
 maxIter = 100;
 minIter = 3;
-dirSign = 1;
+% dirSign = 1;
 errTol = 1e-7;
 
 lambda = zeros(maxIter, maxIncr);
@@ -86,7 +88,7 @@ for i = 1:maxIncr
     while (err > errTol || j <= minIter) && (j <= maxIter)
         % Generate stiffness matrix
         [kSystem, intF, axialF] = globalStiffness(coords, coordsPrev, ...
-                                                  springs, nDof, nBars, ...
+                                                  springs, sprType, nDof, nBars, ...
                                                   nNodes, nSpr, A, E, L, ...
                                                   L0, theta, kT, alpha0, ... 
                                                   reshapeIdx, mapBars, ...
@@ -108,15 +110,23 @@ for i = 1:maxIncr
         % Load factor update
         if j == 1
             if i > 1
-                % Check for a change in the direction of loading
-                dUi_1 = U(1:nFree, i) - U(1:nFree, i-1);
-                if dot(dUi_1, dUP(:, j, i)) < 0
-                    dirSign = -1;
-                else
-                    dirSign = 1;
-                end
-            end
-            lambda(j, i) = dirSign * deltaU / dUP(idxCtrlU, j, i);
+            %     % Check for a change in the direction of loading
+            %     dUi_1 = U(1:nFree, i) - U(1:nFree, i-1);
+            %     if dot(dUi_1, dUP(:, j, i)) < 0
+            %         dirSign = -1;
+            %     else
+            %         dirSign = 1;
+            %     end
+            % end
+            % lambda(j, i) = dirSign * deltaU / dUP(idxCtrlU, j, i);
+            % DCM prescribes the signed control-displacement step at every
+            % increment.  deltaU is the total requested displacement. At a
+            % load limit point dUP(idxCtrlU) reverses,
+            % which makes lambda reverse automatically (Leon et al.,
+            % Eq. 25).  Do not reverse deltaU based on the full tangent
+            % vector: that would trace the controlled displacement backward
+            % and suppress the required load-direction switch.
+            lambda(j, i) = deltaUStep / dUP(idxCtrlU, j, i);
         else
             lambda(j, i) = -dUR(idxCtrlU, j, i) / dUP(idxCtrlU, j, i);
         end
@@ -156,6 +166,7 @@ end
 % Encapsulate results
 outParams = struct('links', links, ...
                 'springs', springs, ...
+                'sprType', sprType, ...
                 'coords', coords, ...
                 'restraint', restraint, ...
                 'force', force, ...

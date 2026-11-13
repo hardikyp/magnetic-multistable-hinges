@@ -47,6 +47,7 @@ and magnetic multistable hinge laws.
 | `numberDOF.m` | Numbers degrees of freedom and identifies free and constrained partitions. |
 | `partitionStiffness.m` | Partitions global stiffness into free and constrained degree-of-freedom blocks. |
 | `springInfo.m` | Calculates relative angles at torsional spring elements. |
+| `springEnergy.m` | Evaluates per-spring strain energy using each spring's selected constitutive law. |
 | `springStiffness.m` | Forms a three-node torsional spring stiffness matrix and its internal nodal forces. |
 | `transformationMatrix.m` | Builds the coordinate transformation matrix for a two-dimensional bar. |
 
@@ -67,8 +68,8 @@ and magnetic multistable hinge laws.
 
 | File | Description |
 | --- | --- |
-| `loadStackedSquares.m` | Creates geometry, connectivity, loads, spring data, and solver settings for two stacked squares. |
-| `loadVertColumn.m` | Creates the vertical-column validation model and its analysis parameters. |
+| `loadStackedSquares.m` | Creates geometry, connectivity, per-spring types, loads, spring data, and solver settings for two stacked squares. |
+| `loadVertColumn.m` | Creates the vertical-column validation model, per-spring types, and analysis parameters. |
 
 ## `post/` — visualization and post-processing
 

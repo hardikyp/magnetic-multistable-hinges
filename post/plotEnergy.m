@@ -33,7 +33,7 @@ for inc = 2:size(U, 2)
 end
 
 % Calculate internal work
-springEnergy = zeros(1, size(U, 2));
+springEnergyHist = zeros(1, size(U, 2));
 hasExactBarEnergy = isfield(params, 'barEnergy') && ...
                     numel(params.barEnergy) >= numSteps + 1;
 if hasExactBarEnergy
@@ -47,7 +47,7 @@ for inc = 2:(numSteps + 1)
     
     Us_i = springEnergy(kT, alpha(:, inc), alpha0, sprType);
 
-    springEnergy(1, inc) = sum(Us_i);
+    springEnergyHist(1, inc) = sum(Us_i);
 
     % Legacy results do not carry direct bar strain energy.  Retain the
     % force-work reconstruction for them; new solvers provide barEnergy.
@@ -58,7 +58,7 @@ for inc = 2:(numSteps + 1)
 end
 
 % Total internal work
-internalWork = barEnergy + springEnergy;
+internalWork = barEnergy + springEnergyHist;
 
 % --- Plot
 figure('Name', 'Energy Analysis', 'NumberTitle', 'off');
@@ -74,7 +74,7 @@ set(gcf, ...
 
 % Stacked area for bar + spring energies
 colors = ["#ffa600", "#ff6361", "#bc5090"]; colororder(colors);
-area(1:numSteps+1, [barEnergy' springEnergy'], 'LineStyle', 'none'); 
+area(1:numSteps+1, [barEnergy' springEnergyHist'], 'LineStyle', 'none'); 
 plot(externalWork, 'LineStyle', '--', 'LineWidth', 3, 'Color', '#003f5c', ...
      'DisplayName', 'External Work');
 energyDiff = abs(externalWork - internalWork);

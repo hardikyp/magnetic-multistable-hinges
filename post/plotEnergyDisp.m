@@ -50,7 +50,7 @@ for inc = 2:size(U, 2)
 end
 
 % Calculate internal work
-springEnergy = zeros(1, size(U, 2));
+springEnergyHist = zeros(1, size(U, 2));
 hasExactBarEnergy = isfield(params, 'barEnergy') && ...
                     numel(params.barEnergy) >= numSteps + 1;
 if hasExactBarEnergy
@@ -64,7 +64,7 @@ for inc = 2:(numSteps + 1)
     
     Us_i = springEnergy(kT, alpha(:, inc), alpha0, sprType);
 
-    springEnergy(1, inc) = sum(Us_i);
+    springEnergyHist(1, inc) = sum(Us_i);
 
     if ~hasExactBarEnergy
         barAvgE = (barIntForce(:, inc) + barIntForce(:, inc - 1))';
@@ -73,7 +73,7 @@ for inc = 2:(numSteps + 1)
 end
 
 % Total internal work
-internalWork = barEnergy + springEnergy;
+internalWork = barEnergy + springEnergyHist;
 
 % --- Plot
 figure('Name', 'Energy Analysis vs Displacement', 'NumberTitle', 'off');
@@ -89,7 +89,8 @@ set(gcf, ...
 
 % Stacked area for bar + spring energies
 colors = ["#ffa600", "#ff6361", "#bc5090"]; colororder(colors);
-area(displacement, [barEnergy(1:numSteps+1)' springEnergy(1:numSteps+1)'], ...
+area(displacement, [barEnergy(1:numSteps+1)' ...
+                    springEnergyHist(1:numSteps+1)'], ...
      'LineStyle', 'none');
 plot(displacement, externalWork(1:numSteps+1), ...
      'LineStyle', '--', 'LineWidth', 3, 'Color', '#003f5c', ...

@@ -339,7 +339,8 @@ xLim = xCtr + 0.5 * xRange * [-1 1];
 yLim = yCtr + 0.5 * yRange * [-1 1];
 end
 
-function [barEnergy, springEnergy, externalWork] = localEnergyHistories(params, numSteps)
+function [barEnergy, springEnergyHist, externalWork] = ...
+    localEnergyHistories(params, numSteps)
 kT = params.kT;
 sprType = params.sprType;
 alpha = params.alpha;
@@ -356,7 +357,7 @@ for inc = 2:nHist
     externalWork(inc) = externalWork(inc - 1) + sum(UIncr .* PAvg);
 end
 
-springEnergy = zeros(1, nHist);
+springEnergyHist = zeros(1, nHist);
 hasExactBarEnergy = isfield(params, 'barEnergy') && ...
                     numel(params.barEnergy) >= numSteps + 1;
 if hasExactBarEnergy
@@ -370,7 +371,7 @@ for inc = 2:(numSteps + 1)
 
     Us_i = springEnergy(kT, alpha(:, inc), alpha0, sprType);
 
-    springEnergy(inc) = sum(Us_i);
+    springEnergyHist(inc) = sum(Us_i);
 
     if ~hasExactBarEnergy
         barAvgE = (barIntForce(:, inc) + barIntForce(:, inc - 1))';

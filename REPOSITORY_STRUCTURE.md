@@ -59,10 +59,10 @@ and magnetic multistable hinge laws.
 | `solverALCMUnload.m` | Arc-length unloading solver intended to continue from a prior loading solution. |
 | `solverAL_GDCM.m` | Arc-length/generalized displacement-control iterative solver. |
 | `solverDCM.m` | Displacement-control iterative solver. |
-| `solverDCMNew.m` | Displacement-control solver with irreversible magnetic-hinge angle stops. |
+| `solverDCMNew.m` | Adaptive displacement-control solver that refines failed increments without imposing artificial hinge-angle stops. |
 | `solverLCM.m` | Load-control (Newton–Raphson) iterative solver. |
 | `solverMGDCM.m` | Modified generalized displacement-control / linearized cylindrical arc-length solver. |
-| `solverMGDCMNew.m` | Isolated modified-GDCM implementation with arc-length and monotonic-control branch modes. |
+| `solverMGDCMNew.m` | Modified-GDCM solver with arc-length, monotonic-control, and the stacked-squares hard branch-selection mode. |
 
 ## `structures/` — example model definitions
 

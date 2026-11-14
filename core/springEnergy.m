@@ -18,7 +18,9 @@
 % Es (double): Strain energy of each spring.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 function Es = springEnergy(kT, alpha, alpha0, sprType)
-alpha1 = deg2rad(30); alpha2 = 2 * pi - alpha1; delta = deg2rad(25);
+alpha1 = deg2rad(30);
+alpha2 = 2 * pi - alpha1;
+delta = deg2rad(15);
 nPeaks = 4; epsSmooth = 5;
 Es = zeros(size(alpha));
 

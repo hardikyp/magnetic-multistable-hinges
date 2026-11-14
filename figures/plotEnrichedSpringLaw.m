@@ -10,7 +10,7 @@ addpath(fullfile(repoRoot, 'core'));
 % Parameters
 k0 = 1;
 alpha0 = pi;
-delta = deg2rad(20);
+delta = deg2rad(15);
 alpha1 = deg2rad(45);
 alpha2 = 2*pi-alpha1;
 

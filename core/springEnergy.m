@@ -12,16 +12,13 @@
 % alpha (double): Current relative angle of each spring.
 % alpha0 (double): Rest relative angle of each spring.
 % sprType (string): Constitutive-law type for each spring.
+% springParams (struct): Constitutive-law parameters loaded with the structure.
 %
 % Outputs:
 % --------
 % Es (double): Strain energy of each spring.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-function Es = springEnergy(kT, alpha, alpha0, sprType)
-alpha1 = deg2rad(30);
-alpha2 = 2 * pi - alpha1;
-delta = deg2rad(15);
-nPeaks = 4; epsSmooth = 5;
+function Es = springEnergy(kT, alpha, alpha0, sprType, springParams)
 Es = zeros(size(alpha));
 
 for el = 1:numel(alpha)
@@ -29,11 +26,12 @@ for el = 1:numel(alpha)
         Es(el) = 0.5 * kT(el) * (alpha(el) - alpha0(el))^2;
     elseif sprType(el) == "enhanced"
         Es(el) = enrichedSpringEnergy(kT(el), alpha(el), alpha0(el), ...
-                                      alpha1, alpha2, delta);
+            springParams.alpha1, springParams.alpha2, springParams.delta);
     elseif sprType(el) == "magnetic"
         Es(el) = magneticMultistableHingeEnergy(kT(el), alpha(el), ...
-                                                alpha0(el), alpha1, alpha2, ...
-                                                delta, nPeaks, epsSmooth);
+            alpha0(el), springParams.alpha1, springParams.alpha2, ...
+            springParams.delta, springParams.nPeaks, ...
+            springParams.epsSmooth);
     end
 end
 end

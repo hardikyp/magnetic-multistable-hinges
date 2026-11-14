@@ -20,6 +20,7 @@ kT = params.kT;
 sprType = params.sprType;
 alpha = params.alpha;
 alpha0 = params.alpha0;
+springParams = params.springParams;
 P = params.P;
 U = params.U;
 nFree = params.nFree;
@@ -62,7 +63,7 @@ end
 for inc = 2:(numSteps + 1)
     dU = U(:, inc) - U(:, inc - 1);
     
-    Us_i = springEnergy(kT, alpha(:, inc), alpha0, sprType);
+    Us_i = springEnergy(kT, alpha(:, inc), alpha0, sprType, springParams);
 
     springEnergyHist(1, inc) = sum(Us_i);
 

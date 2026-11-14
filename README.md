@@ -7,4 +7,19 @@ There are three types of nonlinear torsional springs developed in this codebase:
 
 1. Enhanced Linear Torsional Spring
 2. Bistable Torsional Spring
-3. Magnetic Multistable Hinge 
+3. Magnetic Multistable Hinge
+
+## Spring-law parameters
+
+Each structure loader defines a `springParams` structure that is preserved by
+all solvers and their output. Update this structure in
+`structures/loadVertColumn.m` or `structures/loadStackedSquares.m` to change a
+model's constitutive response. Its fields are:
+
+- `alpha1`, `alpha2`, and `delta`: transition and guard angles in radians.
+- `nPeaks`: number of magnetic peaks between the transition angles.
+- `epsSmooth`: magnetic-law smoothing width in degrees.
+
+The element assembly and post-processing energy calculations use this same
+structure, so a loader-level change is applied consistently throughout an
+analysis.

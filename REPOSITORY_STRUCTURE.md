@@ -38,7 +38,7 @@ and magnetic multistable hinge laws.
 | `enrichedSpringLaw.m` | Evaluates the enhanced nonlinear torsional-spring moment and tangent stiffness. |
 | `generateMapping.m` | Maps element degrees of freedom into the global degree-of-freedom system. |
 | `geomStiffness.m` | Forms a bar's local geometric stiffness from its internal axial force. |
-| `globalStiffness.m` | Assembles global tangent stiffness and internal forces using each spring's selected constitutive law. |
+| `globalStiffness.m` | Assembles global tangent stiffness and internal forces using each spring's selected constitutive law and loaded spring-law parameters. |
 | `gradientAlpha.m` | Calculates the gradient of a three-node spring's relative angle. |
 | `hessianAlpha.m` | Calculates the Hessian of a three-node spring's relative angle. |
 | `loadVector.m` | Converts applied nodal-force data into the partitioned global load vector. |
@@ -47,8 +47,8 @@ and magnetic multistable hinge laws.
 | `numberDOF.m` | Numbers degrees of freedom and identifies free and constrained partitions. |
 | `partitionStiffness.m` | Partitions global stiffness into free and constrained degree-of-freedom blocks. |
 | `springInfo.m` | Calculates relative angles at torsional spring elements. |
-| `springEnergy.m` | Evaluates per-spring strain energy using each spring's selected constitutive law. |
-| `springStiffness.m` | Forms a three-node torsional spring stiffness matrix and internal nodal forces for linear, enhanced, or magnetic springs. |
+| `springEnergy.m` | Evaluates per-spring strain energy using each spring's selected constitutive law and loaded spring-law parameters. |
+| `springStiffness.m` | Forms a three-node torsional spring stiffness matrix and internal nodal forces for linear, enhanced, or magnetic springs using loaded spring-law parameters. |
 | `transformationMatrix.m` | Builds the coordinate transformation matrix for a two-dimensional bar. |
 
 ## `solver/` — nonlinear solvers
@@ -68,8 +68,8 @@ and magnetic multistable hinge laws.
 
 | File | Description |
 | --- | --- |
-| `loadStackedSquares.m` | Creates geometry, connectivity, `sprType` values (`linear`, `enhanced`, or `magnetic`), loads, spring data, and solver settings for two stacked squares. |
-| `loadVertColumn.m` | Creates the vertical-column validation model, `sprType` data, and analysis parameters. |
+| `loadStackedSquares.m` | Creates geometry, connectivity, `sprType` values (`linear`, `enhanced`, or `magnetic`), loads, spring-law parameters, and solver settings for two stacked squares. |
+| `loadVertColumn.m` | Creates the vertical-column validation model, `sprType` data, spring-law parameters, and analysis settings. |
 
 ## `post/` — visualization and post-processing
 

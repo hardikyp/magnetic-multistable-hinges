@@ -53,7 +53,7 @@ deltaUStep = deltaU / maxIncr;
 PRef = loadVector(force, reshapeIdx);
 
 % Initilize simulation parameters
-maxIter = 100;
+maxIter = 1000;
 minIter = 3;
 % dirSign = 1;
 errTol = 1e-7;
@@ -109,7 +109,7 @@ for i = 1:maxIncr
 
         % Load factor update
         if j == 1
-            if i > 1
+            % if i > 1
             %     % Check for a change in the direction of loading
             %     dUi_1 = U(1:nFree, i) - U(1:nFree, i-1);
             %     if dot(dUi_1, dUP(:, j, i)) < 0

@@ -1,17 +1,17 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Author: Hardik Y. Patil                                                      %
 % Email: hardikyp@umich.edu                                                    %
-% Date: September 10, 2025                                                     %
+% Date: November 13, 2026                                                      %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % 
-% This function loads a vertical column structure.
+% This function loads a vertical column structure with 24 magnet hinge.
 %
 % Outputs:
 % --------
 % params (struct): Loads all structural and analysis parameters
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-function [params] = loadVertColumn()
+function [params] = loadVertColumn24()
 links = [1, 2;
          2, 3];
 
@@ -20,8 +20,8 @@ springs = [1, 2, 3];
 sprType = "magnetic";
 
 coords = [0, 0;
-          0.0942*cosd(18/2), 0.0942*sind(18/2);
-          2*0.0942*cosd(18/2), 0];
+          0.0942*cosd(30/2), 0.0942*sind(30/2);
+          2*0.0942*cosd(30/2), 0];
 
 restraint = [0, 1;
              0, 0;
@@ -41,7 +41,7 @@ E = [3e9;
 L0 = L;
 theta0 = theta;
 
-kT = [2.5];
+kT = [6];
 
 % Constitutive-law parameters shared by all springs in this structure.
 % Angles are in radians, except epsSmooth, which is in degrees.
@@ -61,7 +61,7 @@ nSpr = size(springs, 1);
 [mapBars, mapSprings] = generateMapping(identity, links, springs);
 
 idxCtrlU = controlDisplacement(1, 1, identity, nNodes, nDof, nFree);
-deltaU = 0.0005;
+deltaU = 0.09;
 
 params = struct('links', links, ...
                 'springs', springs, ...

@@ -17,6 +17,7 @@
 %                 (nNodes, 2)
 % alpha0 (float): Undeformed relative angle of the spring (rad)
 % springParams (struct): Constitutive-law parameters loaded with the structure
+% el (int): Spring index in the structure
 %
 % Outputs:
 % --------
@@ -26,7 +27,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 function [kSpring, intF] = springStiffness(springs, kT, sprType, coords, ...
-                                           alpha0, springParams)
+                                           alpha0, springParams, el)
 r1 = coords(springs(1, 1), :)'; 
 r2 = coords(springs(1, 2), :)'; 
 r3 = coords(springs(1, 3), :)';
@@ -43,15 +44,23 @@ alpha = mod(atan2(S, C) + 2 * pi, 2 * pi);
 J = gradientAlpha(a, b, N, L1, L2);
 H = hessianAlpha(a, b, N, L1, L2);
 
+rest = alpha0;
+if springParams.useAlphaRest
+    rest = springParams.alphaRest(el);
+end
+
 if sprType == "linear"
-    M = kT * (alpha - alpha0);
+    M = kT * (alpha - rest);
+
 elseif sprType == "enhanced"
-    [kT, M] = enrichedSpringLaw(kT, alpha, alpha0, springParams.alpha1, ...
+    [kT, M] = enrichedSpringLaw(kT, alpha, rest, springParams.alpha1, ...
                                 springParams.alpha2, springParams.delta);
+
 elseif sprType == "magnetic"
     [kT, M] = magneticMultistableHinge(kT, alpha, alpha0, ...
         springParams.alpha1, springParams.alpha2, springParams.delta, ...
-        springParams.nPeaks, springParams.epsSmooth);
+        springParams.period, springParams.epsSmooth, ...
+        springParams.useAlphaRest, springParams.alphaRest(el));
 end
 
 % Internal force vector and spring stiffness matrix

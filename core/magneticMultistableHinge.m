@@ -7,15 +7,21 @@
 % Smooth magnetic multistable torsional hinge law. Returns scalar tangent
 % stiffness and moment values. Strain energy is evaluated in
 % magneticMultistableHingeEnergy.
+%
+% period and the rest angles are in radians; epsSmooth is in degrees.
+% useAlphaRest selects alphaRest instead of the geometry-derived alpha0.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-function [kT, M] = magneticMultistableHinge(k0, alpha, alpha0, alpha1, alpha2, ...
-                                            delta, nPeaks, epsSmooth)
+function [kT, M] = magneticMultistableHinge(k0, alpha, alpha0, ...
+    alpha1, alpha2, delta, period, epsSmooth, useAlphaRest, alphaRest)
+if useAlphaRest
+    alpha0 = alphaRest;
+end
+
 K1 = k0 / 1e4;
 K2 = k0;
 epsSmooth = deg2rad(epsSmooth);
 
-period = (alpha2 - alpha0) / nPeaks;
 alpha3 = period / 2;
 
 if delta > 0

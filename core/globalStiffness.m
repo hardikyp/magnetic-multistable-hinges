@@ -78,7 +78,7 @@ function [kSystem, intF, axialF] = globalStiffness(coords, coordsPrev, ...
     for el = 1:nSpr
         map = mapSprings(el, :);
         [kLocal, sprIntF] = springStiffness(springs(el, :), kT(el), ...
-                            sprType(el), coords, alpha0(el), springParams);
+                            sprType(el), coords, alpha0(el), springParams, el);
         intFSpr(map, 1) = intFSpr(map, 1) + sprIntF;
         kSystem(map, map) = kSystem(map, map) + kLocal;
     end

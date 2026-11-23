@@ -20,7 +20,7 @@ force = [1000, 0;
 alpha1 = 30;
 alpha2 = 360 - alpha1;
 delta = 15;
-nPeaks = 4; % (for when rest angle is 210)
+period = 30; % degrees
 epsSmooth = 5;
 kT = 6;
 
@@ -29,7 +29,6 @@ iter = 60000;
 arcLength = 0.00002;
 
 ```
-
 
 ## Torsional hinge parameters corresponding to 40 magnet hub  
 
@@ -51,7 +50,7 @@ force = [1000, 0;
 alpha1 = 18;
 alpha2 = 360 - alpha1;
 delta = 9;
-nPeaks = 8; % (for when rest angle is 198)
+period = 18; % degrees
 epsSmooth = 3;
 kT = 2.5;
 

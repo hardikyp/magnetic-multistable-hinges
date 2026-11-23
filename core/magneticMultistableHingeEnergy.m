@@ -6,10 +6,17 @@
 %
 % Evaluate strain energy for the smooth magnetic multistable torsional hinge
 % law.
+%
+% period and the rest angles are in radians; epsSmooth is in degrees.
+% useAlphaRest selects alphaRest instead of the geometry-derived alpha0.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-function Es = magneticMultistableHingeEnergy(k0, alpha, alpha0, alpha1, ...
-                                             alpha2, delta, nPeaks, epsSmooth)
+function Es = magneticMultistableHingeEnergy(k0, alpha, alpha0, ...
+    alpha1, alpha2, delta, period, epsSmooth, useAlphaRest, alphaRest)
+if useAlphaRest
+    alpha0 = alphaRest;
+end
+
 K1 = k0 / 1e4;
 K2 = k0;
 epsSmooth = deg2rad(epsSmooth);
@@ -26,7 +33,6 @@ if isscalar(K1),        K1        = K1       *ones(size(alpha)); end
 if isscalar(K2),        K2        = K2       *ones(size(alpha)); end
 if isscalar(epsSmooth), epsSmooth = epsSmooth*ones(size(alpha)); end
 
-period = (alpha2 - alpha0) ./ nPeaks;
 alpha3 = period / 2;
 
 Es = zeros(size(alpha));

@@ -13,13 +13,21 @@ There are three types of nonlinear torsional springs developed in this codebase:
 
 Each structure loader defines a `springParams` structure that is preserved by
 all solvers and their output. Update this structure in
-`structures/loadVertColumn.m` or `structures/loadStackedSquares.m` to change a
-model's constitutive response. Its fields are:
+`structures/loadVertColumn24.m`, `structures/loadVertColumn40.m`, or
+`structures/loadStackedSquares.m` to change a model's constitutive response.
+Its fields are:
 
 - `alpha1`, `alpha2`, and `delta`: transition and guard angles in radians.
-- `nPeaks`: number of magnetic peaks between the transition angles.
+- `period`: magnetic angular period in radians, used on both sides of rest.
 - `epsSmooth`: magnetic-law smoothing width in degrees.
+- `useAlphaRest`: when false, use each spring's angle in the loaded geometry;
+  when true, use each spring's prescribed `alphaRest`.
+- `alphaRest`: prescribed angles in radians, one per spring, in the same
+  order as `springs` and `sprType`. These values apply to every spring
+  type when `useAlphaRest` is true.
 
-The element assembly and post-processing energy calculations use this same
-structure, so a loader-level change is applied consistently throughout an
-analysis.
+For example, a two-spring structure can set
+`alphaRest = deg2rad([210; 240])` in its loader and set `useAlphaRest`
+to `true` in `springParams`. If a prescribed angle differs from the loaded
+geometry, that spring can have an initial moment and energy. Assembly
+and post-processing use the same parameters and per-spring rest angles.

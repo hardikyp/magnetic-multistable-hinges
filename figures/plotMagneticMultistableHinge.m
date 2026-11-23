@@ -13,7 +13,7 @@ alpha0 = pi;
 alpha1 = deg2rad(30);
 alpha2 = 2*pi - alpha1;
 delta = deg2rad(15);
-nPeaks = 2;
+period = deg2rad(75);
 epsSmooth = 1;
 
 % Stay slightly away from the guardrail asymptotes.
@@ -22,19 +22,18 @@ alpha = linspace(delta + epsA, 2*pi - delta - epsA, 3000);
 
 % Evaluate constitutive law.
 Es = magneticMultistableHingeEnergy(k0, alpha, alpha0, alpha1, alpha2, ...
-    delta, nPeaks, epsSmooth);
+    delta, period, epsSmooth, false, alpha0);
 M = zeros(size(alpha));
 kT = zeros(size(alpha));
 for i = 1:numel(alpha)
     [kT(i), M(i)] = magneticMultistableHinge(k0, alpha(i), alpha0, ...
-        alpha1, alpha2, delta, nPeaks, epsSmooth);
+        alpha1, alpha2, delta, period, epsSmooth, false, alpha0);
 end
 
 % Plot.
 figure('Color', 'w', 'Position', [100, 100, 1320, 850]);
 tiledlayout(3, 1, 'TileSpacing', 'compact', 'Padding', 'compact');
 
-period = (alpha2 - alpha0) / nPeaks;
 alpha3 = period / 2;
 changeMarks = magneticChangeMarks(alpha0, alpha1, alpha2, alpha3);
 guardMarks = [delta, alpha1, alpha2, 2*pi-delta];

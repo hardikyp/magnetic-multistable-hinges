@@ -22,16 +22,22 @@ function Es = springEnergy(kT, alpha, alpha0, sprType, springParams)
 Es = zeros(size(alpha));
 
 for el = 1:numel(alpha)
+    rest = alpha0(el);
+    if springParams.useAlphaRest
+        rest = springParams.alphaRest(el);
+    end
+
     if sprType(el) == "linear"
-        Es(el) = 0.5 * kT(el) * (alpha(el) - alpha0(el))^2;
+        Es(el) = 0.5 * kT(el) * (alpha(el) - rest)^2;
     elseif sprType(el) == "enhanced"
-        Es(el) = enrichedSpringEnergy(kT(el), alpha(el), alpha0(el), ...
+        Es(el) = enrichedSpringEnergy(kT(el), alpha(el), rest, ...
             springParams.alpha1, springParams.alpha2, springParams.delta);
     elseif sprType(el) == "magnetic"
         Es(el) = magneticMultistableHingeEnergy(kT(el), alpha(el), ...
             alpha0(el), springParams.alpha1, springParams.alpha2, ...
-            springParams.delta, springParams.nPeaks, ...
-            springParams.epsSmooth);
+            springParams.delta, springParams.period, ...
+            springParams.epsSmooth, springParams.useAlphaRest, ...
+            springParams.alphaRest(el));
     end
 end
 end

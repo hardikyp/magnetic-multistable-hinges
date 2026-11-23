@@ -11,6 +11,7 @@ and magnetic multistable hinge laws.
 ├── post/                 Structural-response plotting, drawing, and video output
 ├── solver/               Incremental-iterative nonlinear solution schemes
 ├── structures/           Example structural models and analysis parameters
+├── tests/                Constitutive and solver verification
 ├── theory/               Reference calculations and supporting research artifacts
 └── videos/               Example rendered response videos
 ```
@@ -42,13 +43,13 @@ and magnetic multistable hinge laws.
 | `gradientAlpha.m` | Calculates the gradient of a three-node spring's relative angle. |
 | `hessianAlpha.m` | Calculates the Hessian of a three-node spring's relative angle. |
 | `loadVector.m` | Converts applied nodal-force data into the partitioned global load vector. |
-| `magneticMultistableHinge.m` | Evaluates the smooth magnetic multistable hinge moment and tangent stiffness. |
-| `magneticMultistableHingeEnergy.m` | Evaluates strain energy for the smooth magnetic multistable hinge law. |
+| `magneticMultistableHinge.m` | Evaluates magnetic hinge moment and tangent stiffness using an explicit period and optional prescribed rest angle. |
+| `magneticMultistableHingeEnergy.m` | Evaluates magnetic hinge strain energy using the selected period and rest angle. |
 | `numberDOF.m` | Numbers degrees of freedom and identifies free and constrained partitions. |
 | `partitionStiffness.m` | Partitions global stiffness into free and constrained degree-of-freedom blocks. |
 | `springInfo.m` | Calculates relative angles at torsional spring elements. |
-| `springEnergy.m` | Evaluates per-spring strain energy using each spring's selected constitutive law and loaded spring-law parameters. |
-| `springStiffness.m` | Forms a three-node torsional spring stiffness matrix and internal nodal forces for linear, enhanced, or magnetic springs using loaded spring-law parameters. |
+| `springEnergy.m` | Evaluates per-spring energy using the selected law and each spring's prescribed rest angle. |
+| `springStiffness.m` | Forms spring stiffness and internal nodal forces using loaded spring-law parameters and each spring's prescribed rest angle. |
 | `transformationMatrix.m` | Builds the coordinate transformation matrix for a two-dimensional bar. |
 
 ## `solver/` — nonlinear solvers
@@ -69,7 +70,7 @@ and magnetic multistable hinge laws.
 | File | Description |
 | --- | --- |
 | `loadStackedSquares.m` | Creates geometry, connectivity, `sprType` values (`linear`, `enhanced`, or `magnetic`), loads, spring-law parameters, and solver settings for two stacked squares. |
-| `loadVertColumn.m` | Creates the vertical-column validation model, `sprType` data, spring-law parameters, and analysis settings. |
+| `loadVertColumn24.m`, `loadVertColumn40.m` | Create vertical-column models with their spring-law parameters and analysis settings. |
 
 ## `post/` — visualization and post-processing
 
@@ -98,6 +99,12 @@ and magnetic multistable hinge laws.
 | `plotEnrichedSpringLaw.m` | Generates a plot of the enhanced torsional-spring law. |
 | `plotLinearSpringLaw.m` | Generates a plot of a linear torsional-spring law. |
 | `plotMagneticMultistableHinge.m` | Generates a plot of the magnetic multistable hinge response. |
+
+## `tests/` — verification
+
+| File | Description |
+| --- | --- |
+| `testMagneticHinge.m` | Checks magnetic periods and rest-angle selection for all spring laws, energy and element derivatives, and short solver runs. |
 
 ## `theory/` — research and reference material
 

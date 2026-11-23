@@ -8,7 +8,7 @@ addpath(fullfile(repoRoot, 'core'));
 
 defaults = struct( ...
     'k0', 10.0, ...
-    'nPeaks', 1, ...
+    'period', deg2rad(150), ...
     'epsSmooth', 3.0, ...
     'alpha0', pi, ...
     'alpha1', deg2rad(30), ...
@@ -49,7 +49,7 @@ hdr.Layout.Column = [1, 3];
 
 row = 2;
 addControl('k0', 'k0', 0.05, 40.0, row, false); row = row + 1;
-addControl('nPeaks', 'nPeaks', 1, 8, row, false); row = row + 1;
+addControl('period', 'period (deg)', 1, 360, row, true); row = row + 1;
 addControl('epsSmooth', 'epsSmooth (deg)', 0.25, 15.0, row, false); row = row + 1;
 addControl('alpha0', 'alpha0 (deg)', 0.0, 360.0, row, true); row = row + 1;
 addControl('alpha1', 'alpha1 (deg)', 0.0, 170.0, row, true); row = row + 1;
@@ -114,10 +114,6 @@ refreshUI();
     end
 
     function onControlChanged(name, newValue, source)
-        if strcmp(name, 'nPeaks')
-            newValue = round(newValue);
-        end
-
         if controls.(name).isAngle
             state.(name) = deg2rad(newValue);
         else
@@ -155,14 +151,15 @@ refreshUI();
         alpha = linspace(state.delta + epsA, 2*pi - state.delta - epsA, 3000);
         ylimIdx = alpha >= state.alpha1 & alpha <= state.alpha2;
         U = magneticMultistableHingeEnergy(state.k0, alpha, state.alpha0, ...
-            state.alpha1, state.alpha2, state.delta, state.nPeaks, state.epsSmooth);
+            state.alpha1, state.alpha2, state.delta, state.period, ...
+            state.epsSmooth, false, state.alpha0);
 
         M = zeros(size(alpha));
         kT = zeros(size(alpha));
         for j = 1:numel(alpha)
             [kT(j), M(j)] = magneticMultistableHinge(state.k0, alpha(j), ...
                 state.alpha0, state.alpha1, state.alpha2, state.delta, ...
-                state.nPeaks, state.epsSmooth);
+                state.period, state.epsSmooth, false, state.alpha0);
         end
 
         drawPlots(alpha, U, M, kT, ylimIdx);
@@ -173,9 +170,11 @@ refreshUI();
         lineColor = [0.10, 0.33, 0.71];
         guardColor = [0.35, 0.35, 0.35];
         peakColor = [0.75, 0.75, 0.75];
-        period = (state.alpha2 - state.alpha0) / state.nPeaks;
+        period = state.period;
         alpha3 = period / 2;
-        xPeaks = state.alpha0 + (-24:24) * alpha3;
+        firstPeak = ceil((state.alpha1 - state.alpha0) / alpha3);
+        lastPeak = floor((state.alpha2 - state.alpha0) / alpha3);
+        xPeaks = state.alpha0 + (firstPeak:lastPeak) * alpha3;
         xPeaks = xPeaks(xPeaks >= state.alpha1 & xPeaks <= state.alpha2);
         xGuards = [state.delta, state.alpha1, state.alpha2, 2*pi-state.delta];
 
@@ -224,7 +223,7 @@ refreshUI();
     end
 
     function [tickPos, tickLabels] = buildTicks()
-        period = (state.alpha2 - state.alpha0) / state.nPeaks;
+        period = state.period;
         alpha3 = period / 2;
         rawTicks = [0, state.delta, state.alpha1, state.alpha0-alpha3, ...
                     state.alpha0, state.alpha0+alpha3, state.alpha2, ...
@@ -242,12 +241,11 @@ refreshUI();
     end
 
     function updateSummary()
-        period = (state.alpha2 - state.alpha0) / state.nPeaks;
+        period = state.period;
         alpha3 = period / 2;
         summaryArea.Value = { ...
             sprintf('period = %.6g rad', period), ...
             sprintf('alpha3 = period/2 = %.6g rad', alpha3), ...
-            sprintf('nPeaks = %d', state.nPeaks), ...
             sprintf('epsSmooth = %.6g deg', state.epsSmooth)};
     end
 end

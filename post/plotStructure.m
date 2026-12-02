@@ -25,6 +25,13 @@ L0 = params.L0;
 numSteps = min(params.numSteps, size(nodeLoc, 3) - 1);
 nNodes = params.nNodes;
 
+frameIdx = [1:30:(numSteps + 1), numSteps + 1];
+if isfield(params, 'stage')
+    transfer = find(diff(params.stage(1:numSteps+1)));
+    frameIdx = [frameIdx, transfer(:)', transfer(:)' + 1];
+end
+frameIdx = unique(frameIdx);
+
 barThickness = 0.065 * mean(L0);   % height of rounded rectangle bar
 
 fprintf("PLOT: Structural deformation\n");
@@ -49,7 +56,7 @@ yMin = min(min(nodeLoc(:,2,:))) - 1;  yMax = max(max(nodeLoc(:,2,:))) + 1;
 xlim(ax, [xMin xMax]); ylim(ax, [yMin yMax]);
 hold(ax, 'on'); axis(ax, 'equal'); axis(ax, 'off');
 
-for incr = 1:30:(numSteps + 1)
+for incr = frameIdx
     cla(ax);
     xlim(ax, [xMin xMax]); ylim(ax, [yMin yMax]);
     
@@ -92,7 +99,7 @@ for incr = 1:30:(numSteps + 1)
 
     % -- Plot forces -- %
     for n = 1:nNodes
-        if any(force(n, :))
+        if any(force(n, :)) && any(nodeForce(n, :, incr))
             pos = nodeLoc(n, :, incr);
             frc = nodeForce(n, :, incr);
             drawArrow(pos, frc, barThickness);

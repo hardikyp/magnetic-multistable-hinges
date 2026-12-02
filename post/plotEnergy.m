@@ -14,51 +14,11 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 function [] = plotEnergy(params)
-% Unpack encapsulated input parameters
-kT = params.kT;
-sprType = params.sprType;
-alpha = params.alpha;
-alpha0 = params.alpha0;
-springParams = params.springParams;
-P = params.P;
-U = params.U;
-numSteps = min(params.numSteps, size(P, 2)-1);
-barIntForce = params.barIntForce;
-
-% Calculate external work
-externalWork = zeros(1, size(U, 2));
-for inc = 2:size(U, 2)
-    UIncr = U(:, inc) - U(:, inc-1);
-    PAvg = (P(:, inc) + P(:, inc-1)) / 2;
-    externalWork(inc) = externalWork(inc-1) + sum(UIncr .* PAvg);
-end
-
-% Calculate internal work
-springEnergyHist = zeros(1, size(U, 2));
-hasExactBarEnergy = isfield(params, 'barEnergy') && ...
-                    numel(params.barEnergy) >= numSteps + 1;
-if hasExactBarEnergy
-    barEnergy = reshape(params.barEnergy(1:numSteps + 1), 1, []);
-else
-    barEnergy = zeros(1, size(U, 2));
-end
-
-for inc = 2:(numSteps + 1)
-    dU = U(:, inc) - U(:, inc - 1);
-    
-    Us_i = springEnergy(kT, alpha(:, inc), alpha0, sprType, springParams);
-
-    springEnergyHist(1, inc) = sum(Us_i);
-
-    % Legacy results do not carry direct bar strain energy.  Retain the
-    % force-work reconstruction for them; new solvers provide barEnergy.
-    if ~hasExactBarEnergy
-        barAvgE = (barIntForce(:, inc) + barIntForce(:, inc - 1))';
-        barEnergy(1, inc) = barEnergy(1, inc - 1) + 0.5 * barAvgE * dU;
-    end
-end
-
-% Total internal work
+numSteps = min(params.numSteps, size(params.P, 2)-1);
+referenceInitialEnergy = isfield(params, 'referenceInitialEnergy') && ...
+    params.referenceInitialEnergy;
+[barEnergy, springEnergyHist, externalWork] = ...
+    responseEnergyHistories(params, numSteps, referenceInitialEnergy);
 internalWork = barEnergy + springEnergyHist;
 
 % --- Plot

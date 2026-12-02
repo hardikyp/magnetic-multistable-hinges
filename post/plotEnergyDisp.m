@@ -6,26 +6,29 @@
 %
 % This function plots the work done by external forces and compares it to the
 % strain energies of the bar and spring members with respect to displacement at
-% a specified free DOF.
+% a specified free DOF or the mean of several free DOFs.
 %
 % Inputs:
 % -------
 % params (struct): input and pre-processed parameters of the structure.
-% dof (int): free DOF index whose displacement history is used for the x-axis.
+% dof (array): Free DOF indices used to calculate the x-axis displacement.
+% referenceInitialEnergy (logical): Plot strain-energy changes if true.
+%
+% Outputs:
+% --------
+% fig (handle): Energy-displacement figure.
+% energy (struct): Absolute strain energies, displayed stored energy and work.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-function [] = plotEnergyDisp(params, dof)
-% Unpack encapsulated input parameters
-kT = params.kT;
-sprType = params.sprType;
-alpha = params.alpha;
-alpha0 = params.alpha0;
-springParams = params.springParams;
-P = params.P;
+function [fig, energy] = plotEnergyDisp(params, dof, referenceInitialEnergy)
 U = params.U;
 nFree = params.nFree;
-numSteps = min(params.numSteps, size(P, 2)-1);
-barIntForce = params.barIntForce;
+numSteps = min(params.numSteps, size(params.P, 2)-1);
+
+if nargin < 3
+    referenceInitialEnergy = isfield(params, 'referenceInitialEnergy') && ...
+        params.referenceInitialEnergy;
+end
 
 if nargin < 2 || isempty(dof)
     if isfield(params, 'idxCtrlU') && ~isempty(params.idxCtrlU)
@@ -35,49 +38,21 @@ if nargin < 2 || isempty(dof)
     end
 end
 
-if ~isscalar(dof) || dof ~= round(dof) || dof < 1 || dof > nFree
+if ~isvector(dof) || any(dof ~= round(dof) | dof < 1 | dof > nFree)
     error('plotEnergyVDisp:InvalidDof', ...
-          'dof must be a scalar free DOF index between 1 and %d.', nFree);
+          'dof must contain free DOF indices between 1 and %d.', nFree);
 end
 
-displacement = U(dof, 1:numSteps+1);
+displacement = mean(U(dof, 1:numSteps+1), 1);
 
-% Calculate external work
-externalWork = zeros(1, size(U, 2));
-for inc = 2:size(U, 2)
-    UIncr = U(:, inc) - U(:, inc-1);
-    PAvg = (P(:, inc) + P(:, inc-1)) / 2;
-    externalWork(inc) = externalWork(inc-1) + sum(UIncr .* PAvg);
-end
-
-% Calculate internal work
-springEnergyHist = zeros(1, size(U, 2));
-hasExactBarEnergy = isfield(params, 'barEnergy') && ...
-                    numel(params.barEnergy) >= numSteps + 1;
-if hasExactBarEnergy
-    barEnergy = reshape(params.barEnergy(1:numSteps + 1), 1, []);
-else
-    barEnergy = zeros(1, size(U, 2));
-end
-
-for inc = 2:(numSteps + 1)
-    dU = U(:, inc) - U(:, inc - 1);
-    
-    Us_i = springEnergy(kT, alpha(:, inc), alpha0, sprType, springParams);
-
-    springEnergyHist(1, inc) = sum(Us_i);
-
-    if ~hasExactBarEnergy
-        barAvgE = (barIntForce(:, inc) + barIntForce(:, inc - 1))';
-        barEnergy(1, inc) = barEnergy(1, inc - 1) + 0.5 * barAvgE * dU;
-    end
-end
-
-% Total internal work
+[barEnergy, springEnergyHist, externalWork, energy] = ...
+    responseEnergyHistories(params, numSteps, referenceInitialEnergy);
 internalWork = barEnergy + springEnergyHist;
+energy.internalWork = internalWork;
+energy.externalWork = externalWork;
 
 % --- Plot
-figure('Name', 'Energy Analysis vs Displacement', 'NumberTitle', 'off');
+fig = figure('Name', 'Energy Analysis vs Displacement', 'NumberTitle', 'off');
 hold on;
 
 % Global text/axes defaults for this figure
@@ -139,6 +114,10 @@ x.Annotation.LegendInformation.IconDisplayStyle = 'off';
 end
 
 function label = getDisplacementLabel(params, dof)
+if numel(dof) > 1
+    label = 'Mean displacement (m)';
+    return
+end
 label = sprintf('Displacement at Free DOF %d (m)', dof);
 
 if ~isfield(params, 'identity') || isempty(params.identity)

@@ -12,9 +12,11 @@
 % params (struct): Input and solved response parameters of the structure.
 % titleText (string): Video title suffix.
 % dofList (array): Optional free DOF indices for force-displacement curves.
+% energyAxis (string): "increment" (default) or "displacement". The latter
+%                      uses the mean displacement of the selected DOFs.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-function [] = plotResponseVideo(params, titleText, dofList)
+function [] = plotResponseVideo(params, titleText, dofList, energyAxis)
 if nargin < 2 || isempty(titleText)
     titleText = "";
 end
@@ -38,28 +40,49 @@ identity = params.identity;
 if nargin < 3 || isempty(dofList)
     dofList = 1:nFree;
 end
+if nargin < 4 || isempty(energyAxis)
+    energyAxis = "increment";
+end
 
 numSteps = min([params.numSteps, ...
     size(nodeLoc, 3) - 1, ...
     size(nodeForce, 3) - 1, ...
     size(U, 2) - 1, ...
     size(P, 2) - 1, ...
-    size(params.alpha, 2) - 1, ...
-    size(params.barIntForce, 2) - 1]);
+    size(params.alpha, 2) - 1]);
+if ~isfield(params, 'barEnergy') || numel(params.barEnergy) < numSteps + 1
+    numSteps = min(numSteps, size(params.barIntForce, 2) - 1);
+end
+
+switch energyAxis
+    case "increment"
+        energyX = 0:numSteps;
+        energyXLabel = 'Load Increment';
+    case "displacement"
+        energyX = mean(U(dofList, 1:numSteps+1), 1);
+        energyXLabel = 'Mean Displacement (m)';
+    otherwise
+        error('plotResponseVideo:InvalidEnergyAxis', ...
+            'energyAxis must be "increment" or "displacement".');
+end
 
 frameStride = 60;
-frameIdx = 1:frameStride:(numSteps + 1);
-if frameIdx(end) ~= numSteps + 1
-    frameIdx(end + 1) = numSteps + 1;
+frameIdx = [1:frameStride:(numSteps + 1), numSteps + 1];
+if isfield(params, 'stage')
+    transfer = find(diff(params.stage(1:numSteps+1)));
+    frameIdx = [frameIdx, transfer(:)', transfer(:)' + 1];
 end
+frameIdx = unique(frameIdx);
 
 barThickness = 0.065 * mean(L0);
 
 fprintf("PLOT: Combined structural response video\n");
 
-% --- Pre-compute energy histories from plotEnergy.m logic --- %
-[barEnergy, springEnergy, externalWork] = localEnergyHistories(params, numSteps);
-internalWork = barEnergy + springEnergy;
+referenceInitialEnergy = isfield(params, 'referenceInitialEnergy') && ...
+    params.referenceInitialEnergy;
+[barEnergy, springEnergyHist, externalWork] = ...
+    responseEnergyHistories(params, numSteps, referenceInitialEnergy);
+internalWork = barEnergy + springEnergyHist;
 
 % --- Video setup --- %
 outDir = "videos";
@@ -142,16 +165,15 @@ axis(axForce, localAxisLimits(U(dofList, 1:numSteps+1), P(dofList, 1:numSteps+1)
 % --- Energy curves --- %
 axes(axEnergy);
 hold(axEnergy, 'on');
-incVec = 0:numSteps;
-energyArea = area(axEnergy, incVec, ...
-    [barEnergy(1:numSteps+1)' springEnergy(1:numSteps+1)'], ...
+energyArea = area(axEnergy, energyX, ...
+    [barEnergy' springEnergyHist'], ...
     'LineStyle', 'none');
 set(energyArea(1), 'FaceColor', [255, 166, 0] / 255);
 set(energyArea(2), 'FaceColor', [255, 99, 97] / 255);
-plot(axEnergy, incVec, externalWork(1:numSteps+1), ...
+plot(axEnergy, energyX, externalWork, ...
     'LineStyle', '--', 'LineWidth', 2.5, 'Color', [0, 63, 92] / 255, ...
     'DisplayName', 'External Work');
-energyLive = plot(axEnergy, incVec(1), internalWork(1), 'o', ...
+energyLive = plot(axEnergy, energyX(1), internalWork(1), 'o', ...
     'MarkerSize', 8, ...
     'MarkerFaceColor', [0, 63, 92] / 255, ...
     'MarkerEdgeColor', 'k', ...
@@ -160,11 +182,11 @@ energyLive = plot(axEnergy, incVec(1), internalWork(1), 'o', ...
 legend(axEnergy, {'Bar Energy', 'Spring Energy', 'External Work'}, ...
     'Location', 'northwest', 'EdgeColor', 'none');
 grid(axEnergy, 'on');
-xlabel(axEnergy, 'Load Increment', 'FontSize', 14, 'FontWeight', 'normal');
+xlabel(axEnergy, energyXLabel, 'FontSize', 14, 'FontWeight', 'normal');
 ylabel(axEnergy, 'Energy (Nm)', 'FontSize', 14, 'FontWeight', 'normal');
 title(axEnergy, 'Energy Balance Analysis', 'FontSize', 14, 'FontWeight', 'normal');
-axis(axEnergy, localAxisLimits(incVec, [barEnergy(1:numSteps+1); ...
-    springEnergy(1:numSteps+1); externalWork(1:numSteps+1); internalWork(1:numSteps+1)]));
+axis(axEnergy, localAxisLimits(energyX, ...
+    [barEnergy; springEnergyHist; externalWork; internalWork]));
 
 outRows = [];
 outCols = [];
@@ -222,7 +244,7 @@ for incr = frameIdx
         idx = dofList(k);
         set(fdLive(k), 'XData', U(idx, incr), 'YData', P(idx, incr));
     end
-    set(energyLive, 'XData', incr - 1, 'YData', internalWork(incr));
+    set(energyLive, 'XData', energyX(incr), 'YData', internalWork(incr));
 
     % Complete all graphics work before the off-screen RGB render.  Unlike
     % drawnow limitrate, this prevents one panel's OpenGL framebuffer from
@@ -337,48 +359,6 @@ end
 
 xLim = xCtr + 0.5 * xRange * [-1 1];
 yLim = yCtr + 0.5 * yRange * [-1 1];
-end
-
-function [barEnergy, springEnergyHist, externalWork] = ...
-    localEnergyHistories(params, numSteps)
-kT = params.kT;
-sprType = params.sprType;
-alpha = params.alpha;
-alpha0 = params.alpha0;
-springParams = params.springParams;
-P = params.P;
-U = params.U;
-barIntForce = params.barIntForce;
-nHist = min(size(U, 2), size(P, 2));
-
-externalWork = zeros(1, nHist);
-for inc = 2:nHist
-    UIncr = U(:, inc) - U(:, inc - 1);
-    PAvg = (P(:, inc) + P(:, inc - 1)) / 2;
-    externalWork(inc) = externalWork(inc - 1) + sum(UIncr .* PAvg);
-end
-
-springEnergyHist = zeros(1, nHist);
-hasExactBarEnergy = isfield(params, 'barEnergy') && ...
-                    numel(params.barEnergy) >= numSteps + 1;
-if hasExactBarEnergy
-    barEnergy = reshape(params.barEnergy(1:numSteps + 1), 1, []);
-else
-    barEnergy = zeros(1, nHist);
-end
-
-for inc = 2:(numSteps + 1)
-    dU = U(:, inc) - U(:, inc - 1);
-
-    Us_i = springEnergy(kT, alpha(:, inc), alpha0, sprType, springParams);
-
-    springEnergyHist(inc) = sum(Us_i);
-
-    if ~hasExactBarEnergy
-        barAvgE = (barIntForce(:, inc) + barIntForce(:, inc - 1))';
-        barEnergy(inc) = barEnergy(inc - 1) + 0.5 * barAvgE * dU;
-    end
-end
 end
 
 function lim = localAxisLimits(xData, yData)

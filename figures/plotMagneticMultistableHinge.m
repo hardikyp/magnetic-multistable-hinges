@@ -8,13 +8,13 @@ repoRoot = fileparts(fileparts(mfilename('fullpath')));
 addpath(fullfile(repoRoot, 'core'));
 
 % Parameters chosen to show repeated qualitative magnetic wells.
-k0 = 1;
+k0 = 10;
 alpha0 = pi;
 alpha1 = deg2rad(30);
 alpha2 = 2*pi - alpha1;
 delta = deg2rad(15);
-period = deg2rad(75);
-epsSmooth = 1;
+period = deg2rad(30);
+epsSmooth = 3.1;
 
 % Stay slightly away from the guardrail asymptotes.
 epsA = 1e-6;

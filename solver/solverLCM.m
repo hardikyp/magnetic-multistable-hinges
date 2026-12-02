@@ -19,7 +19,8 @@
 %                     like forces, displacements, etc.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-function [outParams] = solverLCM(params)
+function [outParams] = solverLCM(params, maxIncr)
+if nargin < 2 || isempty(maxIncr), maxIncr = 1000; end
 % Unpack encapsulated input parameters
 links = params.links;
 springs = params.springs;
@@ -50,7 +51,7 @@ mapSprings = params.mapSprings;
 PRef = loadVector(force, reshapeIdx);
 
 % Initilize simulation parameters
-maxIncr = 100;
+% maxIncr = 100;
 maxIter = 50;
 minIter = 3;
 errTol = 1e-7;
@@ -75,7 +76,7 @@ coordsPrev = coords;
 
 for i = 1:maxIncr
     j = 1;
-    err = 10;
+    err = 1;
     R = zeros(nFree, 1);
 
     % Prep internal force counters
@@ -130,7 +131,7 @@ for i = 1:maxIncr
     end
 
     % Add reaction forces to the global force vector
-    P(nFree:end, i+1) = intForce(nFree:end, i+1);
+    P(nFree+1:end, i+1) = intForce(nFree+1:end, i+1);
 
     % Store updated node locations and forces at the end of increment
     nodeLoc(:, :, i + 1) = coords;

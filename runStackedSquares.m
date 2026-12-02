@@ -4,8 +4,7 @@
 % Date: October 20, 2025                                                       %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % 
-% This script is to validate the torsional spring unit's performance with
-% analytical solution for a vertical column buckling problem. 
+% Analyze and plot the response of two stacked square units.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 clc; clear; close all;
@@ -14,31 +13,37 @@ addpath(genpath("post"));
 addpath(genpath("solver"));
 addpath(genpath("structures"));
 
+% Leave exactly one model and solver pair uncommented.
+% analysis = {@loadStackedSquares, @(p) solverALCM(p, 3500, 0.001)};
+% analysis = {@loadStackedSquares, @solverStackedSquaresStaged};
+% analysis = {@loadStackedSquares, @(p) solverStackedSquaresPreloaded(p, 86.3)};
+analysis = {@loadStackedSquares, @solverStackedSquaresAngleHandoff};
+
 % Load test structure
 disp("Loading stacked square structure...");
-inputStructure = loadStackedSquares();
+inputStructure = analysis{1}();
 inputStructureName = "StackedSquare";
-plotUndeformedStructure(inputStructure, inputStructureName);
 
-% Run analysis
+% Plot structure in initial (undeformed) state
+% plotUndeformedStructure(inputStructure, inputStructureName);
+
+% Run the selected analysis.
 disp("Running analysis...");
-[results] = solverDCM(inputStructure, 50000);
-% [results] = solverALCM(inputStructure, 50000, 0.0001);
-% [results] = solverMGDCM(inputStructure, 30000, 0.0001);
+results = analysis{2}(inputStructure);
 
-% Visualize the results of structural analysis
-% plotStructure(results, inputStructureName);
+% Generate a structural deformation video.
+plotStructure(results, inputStructureName);
 
-% Plot internal vs external energy
-plotEnergy(results);
-% plotEnergyDisp(results, [1]);
-% ylim([0 0.25]);xlim([0 0.09]);
+roofDofs = results.identity([3, 8], 2);
+
+% Plot internal and external energy versus increment and displacement.
+% plotEnergy(results);
+plotEnergyDisp(results, roofDofs(1));
 
 % Plot force vs displacement curve(s) with analytical solution
-plotForceDisp(results, results.identity([3 8], 2));
-% xlim([0 0.09]); ylim([-100 150]);
+plotForceDisp(results, roofDofs);
 
-% Generate video of deformation, force-disp & energy on one view
-% plotResponseVideo(results, inputStructureName, [1]);
+% Use "displacement" to plot energy against mean roof displacement.
+plotResponseVideo(results, inputStructureName, roofDofs, "displacement");
 
-disp("Analysis completed! All files saved.");
+disp("Analysis completed.");

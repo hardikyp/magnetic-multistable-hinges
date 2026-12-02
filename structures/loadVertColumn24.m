@@ -19,6 +19,9 @@ springs = [1, 2, 3];
 
 sprType = "magnetic";
 
+% Prescribed rest angle, in the same order as springs.
+alphaRest = deg2rad(210);
+
 coords = [0, 0;
           0.0942*cosd(30/2), 0.0942*sind(30/2);
           2*0.0942*cosd(30/2), 0];
@@ -43,12 +46,14 @@ theta0 = theta;
 
 kT = [6];
 
-% Constitutive-law parameters shared by all springs in this structure.
+% Constitutive-law parameters for the springs in this structure.
 % Angles are in radians, except epsSmooth, which is in degrees.
 springParams = struct('alpha1', deg2rad(30), ...
                       'alpha2', deg2rad(330), ...
                       'delta', deg2rad(15), ...
-                      'nPeaks', 4, ...
+                      'period', deg2rad(30), ...
+                      'useAlphaRest', false, ...
+                      'alphaRest', alphaRest, ...
                       'epsSmooth', 5);
 
 alpha0 = springInfo(coords, springs);

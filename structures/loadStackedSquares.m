@@ -30,6 +30,10 @@ springs = [1, 4, 7;
 sprType = ["magnetic";
            "magnetic"];
 
+% Prescribed rest angles, in the same order as springs.
+alphaRest = deg2rad([210;
+                     210]);
+
 coords = [0,       0;
           -0.0670, 0.9978;
           -0.1340, 1.9955;
@@ -88,13 +92,15 @@ theta0 = theta;
 kT = [6;
       6];
 
-% Constitutive-law parameters shared by all springs in this structure.
+% Constitutive-law parameters for the springs in this structure.
 % Angles are in radians, except epsSmooth, which is in degrees.
 springParams = struct('alpha1', deg2rad(30), ...
                       'alpha2', deg2rad(330), ...
                       'delta', deg2rad(15), ...
-                      'nPeaks', 4, ...
-                      'epsSmooth', 5);
+                      'period', deg2rad(30), ...
+                      'useAlphaRest', true, ...
+                      'alphaRest', alphaRest, ...
+                      'epsSmooth', 4.8);
 
 alpha0 = springInfo(coords, springs);
 
@@ -106,7 +112,7 @@ nSpr = size(springs, 1);
 [mapBars, mapSprings] = generateMapping(identity, links, springs);
 
 idxCtrlU = controlDisplacement(3, 2, identity, nNodes, nDof, nFree);
-deltaU = -0.8;
+deltaU = -1.5;
 
 params = struct('links', links, ...
                 'springs', springs, ...

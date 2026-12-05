@@ -2,7 +2,7 @@
 
 MATLAB code for nonlinear analysis of planar bar-linked metamaterials with magnetic multistable hinges. The implementation extends the three-node torsional spring (3NTS) element of [Patil and Filipov (2026)](https://doi.org/10.1115/1.4070821) with a periodic moment–rotation law and computes force–displacement response, hinge rotations, and strain energy.
 
-> [!IMPORTANT] DISCLAIMER
+> [!WARNING] 
 >This repository accompanies a manuscript in preparation. The code, examples, and documentation are under active development.
 
 **Authors**  
